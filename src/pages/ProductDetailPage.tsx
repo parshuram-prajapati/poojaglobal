@@ -79,6 +79,7 @@ export const ProductDetailPage: React.FC = () => {
         <PageMeta
           title="Product Not Found – Pooja Global"
           description="The requested sourcing product was not found in the Pooja Global catalogue."
+          noIndex
         />
         <div className="bg-white rounded-3xl p-8 sm:p-10 max-w-md w-full text-center border border-[#064B59]/12">
           <h1 className="text-2xl font-bold text-[#064B59] mb-3">

@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
+  buildContactWhatsAppUrl,
   isValidEmail,
   isValidPhone,
   slugify,
@@ -8,6 +11,7 @@ import {
   validateContactForm,
   validateSupplierEnquiry,
 } from './validation';
+import { buildCanonicalUrl, CANONICAL_ORIGIN } from './seo';
 import {
   SPEC_FALLBACK_MESSAGE,
   filterEnquiries,
@@ -202,4 +206,67 @@ test('filterEnquiries filters by type, status, date window, and search text', ()
   assert.equal(filterEnquiries(enquiries, { dateRange: '7d', nowMs: now }).length, 1);
   assert.equal(filterEnquiries(enquiries, { search: 'rajkot', nowMs: now }).length, 1);
   assert.equal(filterEnquiries(enquiries, { search: 'crates', nowMs: now }).length, 1);
+});
+
+test('buildContactWhatsAppUrl builds valid wa.me URL with encoded enquiry details', () => {
+  const url = buildContactWhatsAppUrl('+91 92090 33440', {
+    fullName: 'Aarav Patel',
+    companyName: 'Patel Exports',
+    email: 'aarav@patelexports.com',
+    phone: '+91 98765 43210',
+    message: 'Need pricing for Stainless Steel Hinges',
+  });
+  assert.ok(url.startsWith('https://wa.me/919209033440?text='));
+  const decoded = decodeURIComponent(url.split('text=')[1]);
+  assert.ok(decoded.includes('Aarav Patel'));
+  assert.ok(decoded.includes('Patel Exports'));
+  assert.ok(decoded.includes('aarav@patelexports.com'));
+  assert.ok(decoded.includes('Need pricing for Stainless Steel Hinges'));
+});
+
+test('buildCanonicalUrl returns clean absolute HTTPS URLs for Pooja Global', () => {
+  assert.equal(buildCanonicalUrl('/'), `${CANONICAL_ORIGIN}/`);
+  assert.equal(buildCanonicalUrl('/about/'), `${CANONICAL_ORIGIN}/about`);
+  assert.equal(
+    buildCanonicalUrl('/enquiries?type=buyer&product=Pure+Ghee'),
+    `${CANONICAL_ORIGIN}/enquiries`
+  );
+  assert.equal(
+    buildCanonicalUrl('/products/stainless-steel-hinges'),
+    `${CANONICAL_ORIGIN}/products/stainless-steel-hinges`
+  );
+});
+
+test('public/sitemap.xml and public/robots.txt contain valid absolute https://poojaglobal.in URLs and no duplicates', () => {
+  const sitemapXml = fs.readFileSync(
+    path.resolve(process.cwd(), 'public/sitemap.xml'),
+    'utf8'
+  );
+  const robotsTxt = fs.readFileSync(
+    path.resolve(process.cwd(), 'public/robots.txt'),
+    'utf8'
+  );
+
+  assert.ok(sitemapXml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+  assert.ok(sitemapXml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
+
+  const locs = Array.from(sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1]);
+  assert.ok(locs.length >= 18);
+  assert.equal(new Set(locs).size, locs.length, 'sitemap.xml must not contain duplicate URLs');
+
+  for (const loc of locs) {
+    assert.ok(loc.startsWith('https://poojaglobal.in/'), `Expected absolute HTTPS URL: ${loc}`);
+    assert.ok(!loc.includes('/admin'), 'sitemap.xml must not list /admin');
+  }
+
+  for (const product of DEFAULT_PRODUCTS) {
+    assert.ok(
+      locs.includes(`https://poojaglobal.in/products/${product.slug}`),
+      `Missing product route in sitemap.xml: ${product.slug}`
+    );
+  }
+
+  assert.ok(robotsTxt.includes('Allow: /'));
+  assert.ok(robotsTxt.includes('Sitemap: https://poojaglobal.in/sitemap.xml'));
+  assert.ok(!robotsTxt.includes('Disallow: /\n'));
 });

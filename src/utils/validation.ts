@@ -141,3 +141,23 @@ export function validateContactForm(input: ContactFormInput): ValidationResult {
     errors,
   };
 }
+
+export function buildContactWhatsAppUrl(
+  contactPhone: string,
+  input: ContactFormInput
+): string {
+  const digits = contactPhone.replace(/[^0-9]/g, '') || '919209033440';
+  const lines = [
+    'Hello Pooja Global,',
+    '',
+    '*New Business Contact Enquiry*',
+    `Name: ${input.fullName.trim()}`,
+    input.companyName.trim() ? `Company: ${input.companyName.trim()}` : null,
+    `Email: ${input.email.trim()}`,
+    `Phone: ${input.phone.trim()}`,
+    `Message: ${input.message.trim()}`,
+  ].filter((line): line is string => line !== null);
+
+  return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+

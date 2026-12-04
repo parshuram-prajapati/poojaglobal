@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2, Send } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, MessageCircle, Send } from 'lucide-react';
 import { submitEnquiry } from '../services/firestoreService';
 import {
   BuyerEnquiryInput,
@@ -7,6 +7,7 @@ import {
   SupplierEnquiryInput,
 } from '../types/domain';
 import {
+  buildContactWhatsAppUrl,
   validateBuyerEnquiry,
   validateContactForm,
   validateSupplierEnquiry,
@@ -587,7 +588,7 @@ export const SupplierEnquiryForm: React.FC = () => {
 };
 
 export const GeneralContactForm: React.FC = () => {
-  const { firebaseConfigured } = useAppData();
+  const { firebaseConfigured, siteContent } = useAppData();
   const [form, setForm] = useState<ContactFormInput>({
     fullName: '',
     companyName: '',
@@ -599,6 +600,22 @@ export const GeneralContactForm: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [lastWhatsappUrl, setLastWhatsappUrl] = useState<string | null>(null);
+
+  const navigateToWhatsApp = (whatsappUrl: string) => {
+    if (typeof window === 'undefined') return;
+    if (window.self === window.top) {
+      window.location.assign(whatsappUrl);
+    } else {
+      const anchor = document.createElement('a');
+      anchor.href = whatsappUrl;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -609,26 +626,34 @@ export const GeneralContactForm: React.FC = () => {
       return;
     }
     setErrors({});
-    if (!firebaseConfigured) {
-      setSubmitError('Firebase is not configured yet. Please complete Firebase setup first.');
-      return;
-    }
     setSubmitting(true);
+
+    const whatsappUrl = buildContactWhatsAppUrl(siteContent.contactPhone, form);
+
     try {
-      const id = await submitEnquiry({
-        type: 'contact',
-        contactName: form.fullName,
-        companyName: form.companyName,
-        email: form.email,
-        phone: form.phone,
-        countryOrLocation: '',
-        productOrCategory: 'General Contact',
-        specificationsOrIntro: '',
-        requiredQuantity: '',
-        packagingPreference: '',
-        message: form.message,
-      });
-      setSubmittedId(id);
+      let savedId = 'WHATSAPP';
+      if (firebaseConfigured) {
+        try {
+          savedId = await submitEnquiry({
+            type: 'contact',
+            contactName: form.fullName,
+            companyName: form.companyName,
+            email: form.email,
+            phone: form.phone,
+            countryOrLocation: '',
+            productOrCategory: 'General Contact',
+            specificationsOrIntro: '',
+            requiredQuantity: '',
+            packagingPreference: '',
+            message: form.message,
+          });
+        } catch {
+          // Do not block WhatsApp redirection if Firestore logging is unavailable
+        }
+      }
+
+      setLastWhatsappUrl(whatsappUrl);
+      setSubmittedId(savedId);
       setForm({
         fullName: '',
         companyName: '',
@@ -636,10 +661,7 @@ export const GeneralContactForm: React.FC = () => {
         phone: '',
         message: '',
       });
-    } catch (err) {
-      setSubmitError(
-        err instanceof Error ? err.message : 'Unable to send message right now. Please try again.'
-      );
+      navigateToWhatsApp(whatsappUrl);
     } finally {
       setSubmitting(false);
     }
@@ -651,17 +673,34 @@ export const GeneralContactForm: React.FC = () => {
         <div className="flex items-start gap-4">
           <CheckCircle2 className="w-7 h-7 text-[#FFC229] shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-xl font-bold text-white mb-2">Message Sent</h3>
+            <h3 className="text-xl font-bold text-white mb-2">Redirecting to WhatsApp</h3>
             <p className="text-sm text-[#DCE7E5] leading-relaxed mb-4">
-              Thank you for reaching out to Pooja Global. We have received your message (Ref: {submittedId}) and will respond promptly.
+              Thank you for reaching out to Pooja Global
+              {submittedId !== 'WHATSAPP' ? ` (Ref: ${submittedId})` : ''}. Your message has been prepared for WhatsApp—click below if WhatsApp did not open automatically.
             </p>
-            <button
-              type="button"
-              onClick={() => setSubmittedId(null)}
-              className="px-5 py-2.5 rounded-full bg-[#FFC229] text-[#064B59] font-semibold text-sm hover:bg-[#F2B213] transition-colors cursor-pointer"
-            >
-              Send Another Message
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              {lastWhatsappUrl && (
+                <a
+                  href={lastWhatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FFC229] text-[#064B59] font-semibold text-sm hover:bg-[#F2B213] transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Open WhatsApp Chat</span>
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmittedId(null);
+                  setLastWhatsappUrl(null);
+                }}
+                className="px-5 py-2.5 rounded-full border border-white/25 text-white font-semibold text-sm hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                Send Another Message
+              </button>
+            </div>
           </div>
         </div>
       </div>

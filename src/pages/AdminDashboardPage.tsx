@@ -133,6 +133,7 @@ export const AdminDashboardPage: React.FC = () => {
         <PageMeta
           title="Admin Setup Required – Pooja Global"
           description="Firebase configuration guide for Pooja Global Admin Dashboard."
+          noIndex
         />
         <div className="max-w-lg w-full bg-white rounded-3xl p-8 border border-[#064B59]/15">
           <h1 className="text-2xl font-bold text-[#064B59] mb-3">
@@ -152,6 +153,7 @@ export const AdminDashboardPage: React.FC = () => {
         <PageMeta
           title="Admin Sign In – Pooja Global"
           description="Protected administrator portal for Pooja Global."
+          noIndex
         />
         <div className="max-w-md w-full bg-white rounded-[32px] p-8 sm:p-10 border border-[#064B59]/12 shadow-sm text-center">
           <div className="w-14 h-14 rounded-2xl bg-[#064B59] text-[#FFC229] flex items-center justify-center mx-auto mb-5">
@@ -188,6 +190,7 @@ export const AdminDashboardPage: React.FC = () => {
         <PageMeta
           title="Access Restricted – Pooja Global Admin"
           description="Administrator access verification for Pooja Global."
+          noIndex
         />
         <div className="max-w-md w-full bg-white rounded-[32px] p-8 border border-[#064B59]/15 text-center">
           <div className="w-14 h-14 rounded-2xl bg-[#FFF4D4] text-[#064B59] flex items-center justify-center mx-auto mb-5">
@@ -216,6 +219,7 @@ export const AdminDashboardPage: React.FC = () => {
       <PageMeta
         title="Admin Dashboard – Pooja Global"
         description="Manage enquiries, hardware product categories, and corporate website content."
+        noIndex
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
