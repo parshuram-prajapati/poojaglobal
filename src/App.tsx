@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AppDataProvider } from './context/AppDataContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -42,7 +42,10 @@ const AdminDashboardPage = lazy(() =>
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
+  const prevPathRef = useRef(pathname);
   useEffect(() => {
+    if (prevPathRef.current === pathname) return;
+    prevPathRef.current = pathname;
     if (window.scrollY > 0) {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }

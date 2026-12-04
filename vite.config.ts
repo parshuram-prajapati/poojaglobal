@@ -38,6 +38,36 @@ export default defineConfig(() => {
           }
         },
       },
+      {
+        name: 'inline-built-css',
+        apply: 'build',
+        enforce: 'post',
+        transformIndexHtml(html, ctx) {
+          if (!ctx?.bundle) return html;
+          let updatedHtml = html;
+          for (const [fileName, asset] of Object.entries(ctx.bundle)) {
+            if (
+              fileName.endsWith('.css') &&
+              asset.type === 'asset' &&
+              typeof asset.source === 'string'
+            ) {
+              const escapedName = fileName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              const linkRegex = new RegExp(
+                `<link[^>]+href=["']/?${escapedName}["'][^>]*>`,
+                'i'
+              );
+              if (linkRegex.test(updatedHtml)) {
+                updatedHtml = updatedHtml.replace(
+                  linkRegex,
+                  `<style>${asset.source}</style>`
+                );
+                delete ctx.bundle[fileName];
+              }
+            }
+          }
+          return updatedHtml;
+        },
+      },
     ],
     resolve: {
       alias: {

@@ -68,7 +68,7 @@ export const AdminDashboardPage: React.FC = () => {
       setEnquiries(enqs);
       if (prods.length > 0) setAllProducts(prods);
       if (cats.length > 0) setAllCategories(cats);
-      await refreshPublicData();
+      await refreshPublicData(true);
     } finally {
       setLoadingAdminData(false);
     }

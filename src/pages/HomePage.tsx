@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { Suspense, lazy, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -27,7 +27,11 @@ import {
 import { PageMeta } from '../components/PageMeta';
 import { ProductCard } from '../components/ProductCard';
 import { SafeImage } from '../components/SafeImage';
-import { WorldTradeMap } from '../components/WorldTradeMap';
+const WorldTradeMap = lazy(() =>
+  import('../components/WorldTradeMap').then((m) => ({
+    default: m.WorldTradeMap,
+  }))
+);
 
 const SERVICE_ICONS = [
   Factory,
@@ -429,7 +433,16 @@ export const HomePage: React.FC = React.memo(() => {
             </p>
           </div>
 
-          <WorldTradeMap />
+          <Suspense
+            fallback={
+              <div
+                className="min-h-[460px] rounded-3xl bg-white border border-[#064B59]/12 shadow-sm"
+                aria-hidden="true"
+              />
+            }
+          >
+            <WorldTradeMap />
+          </Suspense>
         </div>
       </section>
 

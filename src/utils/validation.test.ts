@@ -338,6 +338,7 @@ test('optimized WebP variants and new logo/favicon assets exist on disk for hero
     'apple-touch-icon.png',
     'favicon.ico',
     'assets/logo/pooja-global-logo-320.webp',
+    'assets/logo/pooja-global-logo-440.webp',
     'assets/logo/pooja-global-logo-640.webp',
     'assets/logo/pooja-global-icon-192.png',
   ];
@@ -366,4 +367,49 @@ test('optimized WebP variants and new logo/favicon assets exist on disk for hero
       assert.ok(fs.existsSync(diskPath), `Missing WebP file on disk: ${diskPath}`);
     }
   }
+});
+
+test('firestoreRest decoders cleanly parse REST documents and missing siteContent without errors', async () => {
+  const { decodeCategoryDoc, decodeProductDoc, decodeSiteContentDoc } = await import('./firestoreRest');
+
+  assert.equal(decodeSiteContentDoc(null), null);
+  assert.equal(decodeSiteContentDoc({ name: 'projects/x/databases/d/documents/siteContent/main' }), null);
+
+  const cat = decodeCategoryDoc({
+    name: 'projects/banded-anthem-q07pf/databases/ai-studio/documents/categories/cat-test',
+    fields: {
+      name: { stringValue: 'Test Category' },
+      slug: { stringValue: 'test-category' },
+      description: { stringValue: 'Sample description' },
+      imageUrl: { stringValue: '/logo.png' },
+      displayOrder: { integerValue: '2' },
+      active: { booleanValue: true },
+      createdAt: { timestampValue: '2026-12-01T10:00:00.000Z' },
+      updatedAt: { timestampValue: '2026-12-01T11:00:00.000Z' },
+    },
+  });
+  assert.equal(cat.id, 'cat-test');
+  assert.equal(cat.displayOrder, 2);
+  assert.equal(cat.active, true);
+
+  const prod = decodeProductDoc({
+    name: 'projects/banded-anthem-q07pf/databases/ai-studio/documents/products/prod-hinges',
+    fields: {
+      name: { stringValue: 'Stainless Steel Hinges' },
+      slug: { stringValue: 'stainless-steel-hinges' },
+      category: { stringValue: 'Hardware & Industrial' },
+      shortDescription: { stringValue: 'Precision door hinges' },
+      description: { stringValue: 'Detailed hinge portfolio item' },
+      specifications: { arrayValue: { values: [{ stringValue: 'SS 304' }] } },
+      variants: { arrayValue: { values: [{ stringValue: '4 inch' }] } },
+      images: { arrayValue: { values: [{ stringValue: '/assets/aistudio/test.jpeg' }] } },
+      published: { booleanValue: true },
+      featured: { booleanValue: true },
+      displayOrder: { integerValue: '1' },
+    },
+  });
+  assert.equal(prod.id, 'prod-hinges');
+  assert.equal(prod.mainImage, '/assets/aistudio/test.jpeg');
+  assert.deepEqual(prod.specifications, ['SS 304']);
+  assert.equal(prod.featured, true);
 });

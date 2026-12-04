@@ -1,4 +1,10 @@
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import {
+  doc,
+  Firestore,
+  getDocFromServer,
+  getFirestore,
+  initializeFirestore,
+} from 'firebase/firestore';
 import { firebaseApp } from './firebaseApp';
 import {
   firebaseConfig,
@@ -8,7 +14,23 @@ import {
 export * from './firebaseConfig';
 export { firebaseApp };
 
-export const db = getFirestore(firebaseApp, firebaseConfig.firestoreDatabaseId);
+function createFirestoreInstance(): Firestore {
+  const databaseId = firebaseConfig.firestoreDatabaseId;
+  try {
+    return initializeFirestore(
+      firebaseApp,
+      {
+        experimentalAutoDetectLongPolling: true,
+        ignoreUndefinedProperties: true,
+      },
+      databaseId
+    );
+  } catch {
+    return getFirestore(firebaseApp, databaseId);
+  }
+}
+
+export const db: Firestore = createFirestoreInstance();
 
 export async function testConnection(): Promise<boolean> {
   if (!isFirebaseConfigured) return false;

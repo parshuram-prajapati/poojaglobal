@@ -28,8 +28,8 @@ export const Navbar: React.FC = React.memo(() => {
           <picture className="block">
             <source
               type="image/webp"
-              srcSet="/assets/logo/pooja-global-logo-320.webp 320w, /assets/logo/pooja-global-logo-640.webp 640w"
-              sizes="(max-width: 639px) 176px, (max-width: 1023px) 208px, 240px"
+              srcSet="/assets/logo/pooja-global-logo-320.webp 320w, /assets/logo/pooja-global-logo-440.webp 440w, /assets/logo/pooja-global-logo-640.webp 640w"
+              sizes="(max-width: 639px) 152px, (max-width: 1023px) 182px, 213px"
             />
             <img
               src="/logo.png"

@@ -15,7 +15,7 @@ function upsertSingleMeta(
   attrValue: string,
   content: string
 ) {
-  const matches = Array.from(document.querySelectorAll<HTMLMetaElement>(selector));
+  const matches = document.querySelectorAll<HTMLMetaElement>(selector);
   let el = matches[0];
   for (let i = 1; i < matches.length; i += 1) {
     matches[i].remove();
@@ -25,11 +25,13 @@ function upsertSingleMeta(
     el.setAttribute(attrName, attrValue);
     document.head.appendChild(el);
   }
-  el.setAttribute('content', content);
+  if (el.getAttribute('content') !== content) {
+    el.setAttribute('content', content);
+  }
 }
 
 function upsertSingleCanonical(href: string) {
-  const matches = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]'));
+  const matches = document.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]');
   let link = matches[0];
   for (let i = 1; i < matches.length; i += 1) {
     matches[i].remove();
@@ -39,7 +41,9 @@ function upsertSingleCanonical(href: string) {
     link.setAttribute('rel', 'canonical');
     document.head.appendChild(link);
   }
-  link.setAttribute('href', href);
+  if (link.getAttribute('href') !== href) {
+    link.setAttribute('href', href);
+  }
 }
 
 export const PageMeta: React.FC<PageMetaProps> = ({
@@ -52,11 +56,13 @@ export const PageMeta: React.FC<PageMetaProps> = ({
   const canonicalUrl = buildCanonicalUrl(canonicalPath ?? pathname);
 
   useEffect(() => {
-    const titleEls = Array.from(document.querySelectorAll('head > title'));
+    const titleEls = document.querySelectorAll('head > title');
     for (let i = 1; i < titleEls.length; i += 1) {
       titleEls[i].remove();
     }
-    document.title = title;
+    if (document.title !== title) {
+      document.title = title;
+    }
 
     upsertSingleMeta('meta[name="description"]', 'name', 'description', description);
     upsertSingleMeta(

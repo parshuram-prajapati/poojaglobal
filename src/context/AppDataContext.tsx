@@ -29,7 +29,7 @@ interface AppDataContextValue {
   authReady: boolean;
   isAdmin: boolean;
   firebaseConfigured: boolean;
-  refreshPublicData: () => Promise<void>;
+  refreshPublicData: (force?: boolean) => Promise<void>;
   ensureAdminAuth: () => void;
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
@@ -48,30 +48,36 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({
   const [categories, setCategories] =
     useState<ProductCategory[]>(DEFAULT_CATEGORIES);
   const [products, setProducts] = useState<ProductItem[]>(INITIAL_PRODUCTS);
-  const [loadingPublic, setLoadingPublic] = useState(true);
+  const [loadingPublic, setLoadingPublic] = useState(false);
   const [user, setUser] = useState<AdminUser | null>(null);
   const [authReady, setAuthReady] = useState(!isFirebaseConfigured);
   const authUnsubRef = useRef<(() => void) | null>(null);
   const authInitStartedRef = useRef(false);
+  const mountedRef = useRef(true);
 
-  const refreshPublicData = useCallback(async () => {
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const refreshPublicData = useCallback(async (force = false) => {
     if (!isFirebaseConfigured) {
-      setLoadingPublic(false);
+      if (mountedRef.current) setLoadingPublic(false);
       return;
     }
-    setLoadingPublic(true);
+    if (mountedRef.current) setLoadingPublic(true);
     try {
+      const { fetchPublicCatalogViaRest } = await import('../utils/firestoreRest');
       const {
-        fetchPublicCategories,
-        fetchPublicProducts,
-        fetchSiteContent,
-      } = await import('../services/firestoreService');
+        siteContent: remoteContent,
+        categories: remoteCats,
+        products: remoteProds,
+      } = await fetchPublicCatalogViaRest({ force });
 
-      const [remoteContent, remoteCats, remoteProds] = await Promise.all([
-        fetchSiteContent().catch(() => null),
-        fetchPublicCategories().catch(() => []),
-        fetchPublicProducts().catch(() => []),
-      ]);
+      if (!mountedRef.current) return;
+
       if (remoteContent) {
         setSiteContent(remoteContent);
       }
@@ -112,34 +118,57 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({
         }
       }
     } finally {
-      setLoadingPublic(false);
+      if (mountedRef.current) {
+        setLoadingPublic(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     if (!isFirebaseConfigured) {
-      setLoadingPublic(false);
       return;
     }
     let cancelled = false;
-    const scheduleFetch = () => {
-      if (!cancelled) {
-        void refreshPublicData();
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
+    const triggerRefresh = () => {
+      if (cancelled) return;
+      if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+        idleId = window.requestIdleCallback(
+          () => {
+            if (!cancelled) void refreshPublicData(false);
+          },
+          { timeout: 1500 }
+        );
+      } else {
+        timerId = setTimeout(() => {
+          if (!cancelled) void refreshPublicData(false);
+        }, 120);
       }
     };
 
-    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-      const idleId = window.requestIdleCallback(scheduleFetch, { timeout: 400 });
-      return () => {
-        cancelled = true;
-        window.cancelIdleCallback(idleId);
-      };
+    const scheduleAfterLoad = () => {
+      timerId = setTimeout(triggerRefresh, 300);
+    };
+
+    if (typeof document !== 'undefined' && document.readyState === 'complete') {
+      scheduleAfterLoad();
+    } else if (typeof window !== 'undefined') {
+      window.addEventListener('load', scheduleAfterLoad, { once: true });
     }
 
-    const timer = setTimeout(scheduleFetch, 50);
     return () => {
       cancelled = true;
-      clearTimeout(timer);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('load', scheduleAfterLoad);
+        if (idleId !== null && 'cancelIdleCallback' in window) {
+          window.cancelIdleCallback(idleId);
+        }
+      }
+      if (timerId !== null) {
+        clearTimeout(timerId);
+      }
     };
   }, [refreshPublicData]);
 
