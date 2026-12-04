@@ -297,22 +297,31 @@ test('index.html contains required homepage SEO tags and valid Organization + We
   assert.ok(indexHtml.includes('<link rel="canonical" href="https://poojaglobal.in/" />'));
   assert.ok(indexHtml.includes('<meta property="og:url" content="https://poojaglobal.in/" />'));
 
-  const ldMatch = indexHtml.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
-  assert.ok(ldMatch, 'Expected JSON-LD script block in index.html');
-  const parsed = JSON.parse(ldMatch[1]);
+  const ldMatches = Array.from(indexHtml.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g));
+  assert.equal(ldMatches.length, 1, 'Expected exactly one JSON-LD script block in index.html');
+  const parsed = JSON.parse(ldMatches[0][1]);
   assert.equal(parsed['@context'], 'https://schema.org');
   assert.ok(Array.isArray(parsed['@graph']));
 
-  const org = parsed['@graph'].find((node: { '@type'?: string }) => node['@type'] === 'Organization');
+  const orgs = parsed['@graph'].filter((node: { '@type'?: string }) => node['@type'] === 'Organization');
   const site = parsed['@graph'].find((node: { '@type'?: string }) => node['@type'] === 'WebSite');
-  assert.ok(org, 'Expected Organization JSON-LD node');
+  assert.equal(orgs.length, 1, 'Expected exactly one Organization JSON-LD node');
+  const org = orgs[0];
   assert.ok(site, 'Expected WebSite JSON-LD node');
   assert.equal(org.name, 'Pooja Global');
   assert.equal(org.url, 'https://poojaglobal.in/');
+  assert.equal(org.logo, 'https://poojaglobal.in/favicon.svg');
+  assert.equal(
+    org.image,
+    'https://poojaglobal.in/src/assets/images/hero_global_trade_1796217596811.jpg'
+  );
   assert.equal(org.email, 'poojaglobal0327@gmail.com');
   assert.equal(org.telephone, '+91 92090 33440');
   assert.ok(Array.isArray(org.sameAs) && org.sameAs.includes('https://instagram.com/poojaglobal_3440'));
-  assert.equal(org.address, undefined, 'Must not invent an unverified physical address');
+  assert.deepEqual(org.address, {
+    '@type': 'PostalAddress',
+    addressCountry: 'IN',
+  });
   assert.equal(site.url, 'https://poojaglobal.in/');
   assert.equal(site.name, 'Pooja Global');
 });
