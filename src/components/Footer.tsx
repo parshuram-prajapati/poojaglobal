@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Instagram, Mail, Phone } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
 
-export const Footer: React.FC = () => {
+export const Footer: React.FC = React.memo(() => {
   const { siteContent } = useAppData();
   const phoneClean = siteContent.contactPhone.replace(/[^0-9+]/g, '');
   const instagramUsername = siteContent.instagramHandle.replace(/^@/, '');
@@ -159,4 +159,6 @@ export const Footer: React.FC = () => {
       </div>
     </footer>
   );
-};
+});
+
+Footer.displayName = 'Footer';

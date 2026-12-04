@@ -4,14 +4,19 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+const REFERENCED_SRC_ASSETS = new Set([
+  'hero_global_trade_1796217596811.jpg',
+  'product_nuts_bolts_1796217597702.jpg',
+]);
+
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies referenced src/assets into dist/ so root-relative URLs like
+      // "/src/assets/images/..." (e.g. JSON-LD image / JPEG fallback) still resolve
+      // in production builds without copying unused megabytes.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -20,10 +25,16 @@ export default defineConfig(() => {
             return;
           }
           const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          const srcImages = path.resolve(__dirname, 'src/assets/images');
+          const distImages = path.resolve(distDir, 'src/assets/images');
+          if (fs.existsSync(distDir) && fs.existsSync(srcImages)) {
+            fs.mkdirSync(distImages, {recursive: true});
+            for (const fileName of REFERENCED_SRC_ASSETS) {
+              const srcFile = path.join(srcImages, fileName);
+              if (fs.existsSync(srcFile)) {
+                fs.copyFileSync(srcFile, path.join(distImages, fileName));
+              }
+            }
           }
         },
       },
@@ -31,6 +42,27 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
+      },
+    },
+    build: {
+      target: 'es2020',
+      cssCodeSplit: true,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (
+              id.includes('node_modules/react/') ||
+              id.includes('node_modules/react-dom/') ||
+              id.includes('node_modules/react-router') ||
+              id.includes('node_modules/@remix-run/')
+            ) {
+              return 'react-vendor';
+            }
+            if (id.includes('node_modules/lucide-react/')) {
+              return 'icons';
+            }
+          },
+        },
       },
     },
     server: {

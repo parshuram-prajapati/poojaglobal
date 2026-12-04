@@ -12,7 +12,6 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import {
   DEFAULT_CATEGORIES,
   DEFAULT_PRODUCTS,
@@ -20,10 +19,10 @@ import {
 } from '../data/seedData';
 import {
   db,
+  firebaseApp,
   handleFirestoreError,
   isFirebaseConfigured,
   OperationType,
-  storage,
 } from '../lib/firebase';
 import {
   EnquiryStatus,
@@ -419,6 +418,8 @@ export async function uploadProductImage(
 ): Promise<{ url: string; source: 'storage' | 'embedded' }> {
   const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '')}`;
   try {
+    const { getDownloadURL, getStorage, ref, uploadBytes } = await import('firebase/storage');
+    const storage = getStorage(firebaseApp);
     const storageRef = ref(storage, `products/${productId}/${safeName}`);
     const snap = await uploadBytes(storageRef, file);
     const url = await getDownloadURL(snap.ref);

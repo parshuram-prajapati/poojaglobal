@@ -12,35 +12,36 @@ const NAV_ITEMS = [
   { label: 'Contact', to: '/contact' },
 ];
 
-export const Navbar: React.FC = () => {
+export const Navbar: React.FC = React.memo(() => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 bg-[#F1E8D6]/95 backdrop-blur-md border-b border-[#064B59]/12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-20 flex items-center justify-between gap-4 xl:gap-8">
-        {/* Zone 1: Brand Wordmark with subtle trade globe mark */}
+        {/* Zone 1: Official Pooja Global Logo */}
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-2.5 text-[#064B59] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC229] rounded-lg px-1 py-0.5"
+          aria-label="Pooja Global Home"
+          className="flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC229] rounded-lg px-1 py-0.5"
         >
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 32 32"
-            fill="none"
-            aria-hidden="true"
-            className="shrink-0"
-          >
-            <circle cx="16" cy="16" r="13.5" stroke="#064B59" strokeWidth="2.2" />
-            <ellipse cx="16" cy="16" rx="6.5" ry="13.5" stroke="#064B59" strokeWidth="1.6" />
-            <path d="M3 16H29" stroke="#064B59" strokeWidth="1.6" />
-            <path d="M5.5 10.5C9.5 12 22.5 12 26.5 10.5" stroke="#064B59" strokeWidth="1.4" />
-            <circle cx="24" cy="9" r="3.5" fill="#FFC229" />
-          </svg>
-          <span className="font-[Manrope] font-extrabold tracking-tight text-lg lg:text-xl text-[#064B59]">
-            POOJA GLOBAL
-          </span>
+          <picture className="block">
+            <source
+              type="image/webp"
+              srcSet="/assets/logo/pooja-global-logo-320.webp 320w, /assets/logo/pooja-global-logo-640.webp 640w"
+              sizes="(max-width: 639px) 176px, (max-width: 1023px) 208px, 240px"
+            />
+            <img
+              src="/logo.png"
+              alt="Pooja Global — Export Import Trade"
+              width={320}
+              height={84}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              className="h-10 sm:h-12 lg:h-14 w-auto object-contain select-none"
+            />
+          </picture>
         </Link>
 
         {/* Zone 2: Clean single-line text navigation */}
@@ -139,4 +140,6 @@ export const Navbar: React.FC = () => {
       )}
     </header>
   );
-};
+});
+
+Navbar.displayName = 'Navbar';

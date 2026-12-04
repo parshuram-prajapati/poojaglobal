@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -41,6 +41,7 @@ export const ProductDetailPage: React.FC = () => {
   const [quoteTargetProduct, setQuoteTargetProduct] = useState<string | null>(null);
   const [isHoverZoomed, setIsHoverZoomed] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
+  const zoomRectRef = useRef<DOMRect | null>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxZoomed, setLightboxZoomed] = useState(false);
 
@@ -111,9 +112,20 @@ export const ProductDetailPage: React.FC = () => {
     ? `${product.name} (${selectedVariant})`
     : product.name;
 
+  const handleImageMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!activeImageSrc) return;
+    zoomRectRef.current = e.currentTarget.getBoundingClientRect();
+    setIsHoverZoomed(true);
+  };
+
+  const handleImageMouseLeave = () => {
+    zoomRectRef.current = null;
+    setIsHoverZoomed(false);
+  };
+
   const handleImageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!isHoverZoomed) return;
-    const rect = e.currentTarget.getBoundingClientRect();
+    if (!isHoverZoomed || !zoomRectRef.current) return;
+    const rect = zoomRectRef.current;
     const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
     setZoomOrigin({ x, y });
@@ -148,8 +160,8 @@ export const ProductDetailPage: React.FC = () => {
             {/* LEFT SIDE: Large Image + Thumbnail Gallery + Zoom */}
             <div className="lg:col-span-6 space-y-4">
               <div
-                onMouseEnter={() => activeImageSrc && setIsHoverZoomed(true)}
-                onMouseLeave={() => setIsHoverZoomed(false)}
+                onMouseEnter={handleImageMouseEnter}
+                onMouseLeave={handleImageMouseLeave}
                 onMouseMove={handleImageMouseMove}
                 className="aspect-[4/3] w-full rounded-3xl overflow-hidden bg-[#F7F1E5] border border-[#064B59]/10 relative group"
               >
@@ -169,6 +181,9 @@ export const ProductDetailPage: React.FC = () => {
                     alt={`${product.name} — view ${activeImageIdx + 1}`}
                     fallbackTitle={product.name}
                     loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    sizes="(max-width: 1023px) 92vw, 560px"
                     className="w-full h-full object-cover"
                   />
                 </div>

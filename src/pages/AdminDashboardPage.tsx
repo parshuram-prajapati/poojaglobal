@@ -37,10 +37,15 @@ export const AdminDashboardPage: React.FC = () => {
     siteContent,
     products: publicProducts,
     categories: publicCategories,
+    ensureAdminAuth,
     signInWithGoogle,
     signOutUser,
     refreshPublicData,
   } = useAppData();
+
+  useEffect(() => {
+    ensureAdminAuth();
+  }, [ensureAdminAuth]);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [enquiries, setEnquiries] = useState<TradeEnquiry[]>([]);

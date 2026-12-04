@@ -1,21 +1,22 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   DEFAULT_CATEGORIES,
   DEFAULT_PRODUCTS,
   DEFAULT_SITE_CONTENT,
 } from '../data/seedData';
 import {
-  auth,
-  googleProvider,
   isAuthorizedAdminEmail,
   isFirebaseConfigured,
-} from '../lib/firebase';
-import {
-  fetchPublicCategories,
-  fetchPublicProducts,
-  fetchSiteContent,
-} from '../services/firestoreService';
+} from '../lib/firebaseConfig';
+import type { AdminUser } from '../lib/firebaseAuth';
 import { ProductCategory, ProductItem, SiteContent } from '../types/domain';
 import { normalizeProductRecord } from '../utils/catalog';
 
@@ -24,30 +25,48 @@ interface AppDataContextValue {
   categories: ProductCategory[];
   products: ProductItem[];
   loadingPublic: boolean;
-  user: User | null;
+  user: AdminUser | null;
   authReady: boolean;
   isAdmin: boolean;
   firebaseConfigured: boolean;
   refreshPublicData: () => Promise<void>;
+  ensureAdminAuth: () => void;
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
 }
 
 const AppDataContext = createContext<AppDataContextValue | null>(null);
 
-export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [siteContent, setSiteContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
-  const [categories, setCategories] = useState<ProductCategory[]>(DEFAULT_CATEGORIES);
-  const [products, setProducts] = useState<ProductItem[]>(
-    DEFAULT_PRODUCTS.map((p) => normalizeProductRecord(p))
+const INITIAL_PRODUCTS = DEFAULT_PRODUCTS.map((p) => normalizeProductRecord(p));
+
+export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const [siteContent, setSiteContent] = useState<SiteContent>(
+    DEFAULT_SITE_CONTENT
   );
+  const [categories, setCategories] =
+    useState<ProductCategory[]>(DEFAULT_CATEGORIES);
+  const [products, setProducts] = useState<ProductItem[]>(INITIAL_PRODUCTS);
   const [loadingPublic, setLoadingPublic] = useState(true);
-  const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState<AdminUser | null>(null);
+  const [authReady, setAuthReady] = useState(!isFirebaseConfigured);
+  const authUnsubRef = useRef<(() => void) | null>(null);
+  const authInitStartedRef = useRef(false);
 
   const refreshPublicData = useCallback(async () => {
+    if (!isFirebaseConfigured) {
+      setLoadingPublic(false);
+      return;
+    }
     setLoadingPublic(true);
     try {
+      const {
+        fetchPublicCategories,
+        fetchPublicProducts,
+        fetchSiteContent,
+      } = await import('../services/firestoreService');
+
       const [remoteContent, remoteCats, remoteProds] = await Promise.all([
         fetchSiteContent().catch(() => null),
         fetchPublicCategories().catch(() => []),
@@ -58,14 +77,20 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
       if (remoteCats.length > 0) {
         const hasNewMainCats = remoteCats.some((c) =>
-          ['cat-hardware-industrial', 'cat-agricultural-natural', 'cat-food-products'].includes(c.id)
+          [
+            'cat-hardware-industrial',
+            'cat-agricultural-natural',
+            'cat-food-products',
+          ].includes(c.id)
         );
         if (hasNewMainCats) {
           setCategories(remoteCats);
         }
       }
       if (remoteProds.length > 0) {
-        const normalizedRemote = remoteProds.map((p) => normalizeProductRecord(p));
+        const normalizedRemote = remoteProds.map((p) =>
+          normalizeProductRecord(p)
+        );
         const hasUpdatedPortfolio = normalizedRemote.some((p) =>
           [
             'prod-stainless-steel-hinges',
@@ -76,7 +101,6 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (hasUpdatedPortfolio) {
           setProducts(normalizedRemote);
         } else {
-          // If Firestore still has only earlier seed items, append new default portfolio items
           const remoteIds = new Set(normalizedRemote.map((p) => p.id));
           const merged = [
             ...DEFAULT_PRODUCTS.filter((dp) => !remoteIds.has(dp.id)).map((p) =>
@@ -93,19 +117,53 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, []);
 
   useEffect(() => {
-    refreshPublicData();
+    if (!isFirebaseConfigured) {
+      setLoadingPublic(false);
+      return;
+    }
+    let cancelled = false;
+    const scheduleFetch = () => {
+      if (!cancelled) {
+        void refreshPublicData();
+      }
+    };
+
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(scheduleFetch, { timeout: 400 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
+    }
+
+    const timer = setTimeout(scheduleFetch, 50);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [refreshPublicData]);
 
-  useEffect(() => {
+  const ensureAdminAuth = useCallback(() => {
     if (!isFirebaseConfigured) {
       setAuthReady(true);
       return;
     }
-    const unsub = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setAuthReady(true);
+    if (authInitStartedRef.current) return;
+    authInitStartedRef.current = true;
+
+    void import('../lib/firebaseAuth').then(({ subscribeAdminAuth }) => {
+      authUnsubRef.current = subscribeAdminAuth((currentUser) => {
+        setUser(currentUser);
+        setAuthReady(true);
+      });
     });
-    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      authUnsubRef.current?.();
+      authUnsubRef.current = null;
+    };
   }, []);
 
   const isAdmin = Boolean(
@@ -113,29 +171,47 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 
   const signInWithGoogle = useCallback(async () => {
-    await signInWithPopup(auth, googleProvider);
+    const { signInAdminWithGoogle } = await import('../lib/firebaseAuth');
+    await signInAdminWithGoogle();
   }, []);
 
   const signOutUser = useCallback(async () => {
-    await signOut(auth);
+    const { signOutAdmin } = await import('../lib/firebaseAuth');
+    await signOutAdmin();
   }, []);
 
+  const contextValue = useMemo<AppDataContextValue>(
+    () => ({
+      siteContent,
+      categories,
+      products,
+      loadingPublic,
+      user,
+      authReady,
+      isAdmin,
+      firebaseConfigured: isFirebaseConfigured,
+      refreshPublicData,
+      ensureAdminAuth,
+      signInWithGoogle,
+      signOutUser,
+    }),
+    [
+      siteContent,
+      categories,
+      products,
+      loadingPublic,
+      user,
+      authReady,
+      isAdmin,
+      refreshPublicData,
+      ensureAdminAuth,
+      signInWithGoogle,
+      signOutUser,
+    ]
+  );
+
   return (
-    <AppDataContext.Provider
-      value={{
-        siteContent,
-        categories,
-        products,
-        loadingPublic,
-        user,
-        authReady,
-        isAdmin,
-        firebaseConfigured: isFirebaseConfigured,
-        refreshPublicData,
-        signInWithGoogle,
-        signOutUser,
-      }}
-    >
+    <AppDataContext.Provider value={contextValue}>
       {children}
     </AppDataContext.Provider>
   );

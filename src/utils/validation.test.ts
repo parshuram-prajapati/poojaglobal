@@ -18,6 +18,10 @@ import {
   CANONICAL_ORIGIN,
 } from './seo';
 import {
+  buildWebpSrcSet,
+  getOptimizedImageMeta,
+} from './imageOptimization';
+import {
   SPEC_FALLBACK_MESSAGE,
   filterEnquiries,
   filterProducts,
@@ -25,7 +29,7 @@ import {
   getVisibleProductSpecs,
   normalizeProductRecord,
 } from './catalog';
-import { DEFAULT_PRODUCTS } from '../data/seedData';
+import { DEFAULT_PRODUCTS, HERO_IMAGE_PATH } from '../data/seedData';
 import { TradeEnquiry } from '../types/domain';
 
 test('email and phone validation accept valid international business contacts and reject malformed inputs', () => {
@@ -310,7 +314,7 @@ test('index.html contains required homepage SEO tags and valid Organization + We
   assert.ok(site, 'Expected WebSite JSON-LD node');
   assert.equal(org.name, 'Pooja Global');
   assert.equal(org.url, 'https://poojaglobal.in/');
-  assert.equal(org.logo, 'https://poojaglobal.in/favicon.svg');
+  assert.equal(org.logo, 'https://poojaglobal.in/logo.png');
   assert.equal(
     org.image,
     'https://poojaglobal.in/src/assets/images/hero_global_trade_1796217596811.jpg'
@@ -324,4 +328,42 @@ test('index.html contains required homepage SEO tags and valid Organization + We
   });
   assert.equal(site.url, 'https://poojaglobal.in/');
   assert.equal(site.name, 'Pooja Global');
+});
+
+test('optimized WebP variants and new logo/favicon assets exist on disk for hero and all default products', () => {
+  const requiredPublicFiles = [
+    'logo.png',
+    'favicon.svg',
+    'favicon-32x32.png',
+    'apple-touch-icon.png',
+    'favicon.ico',
+    'assets/logo/pooja-global-logo-320.webp',
+    'assets/logo/pooja-global-logo-640.webp',
+    'assets/logo/pooja-global-icon-192.png',
+  ];
+  for (const relPath of requiredPublicFiles) {
+    assert.ok(
+      fs.existsSync(path.resolve(process.cwd(), 'public', relPath)),
+      `Missing public asset: ${relPath}`
+    );
+  }
+
+  const imagePathsToCheck = [
+    HERO_IMAGE_PATH,
+    ...DEFAULT_PRODUCTS.flatMap((p) => p.images),
+  ];
+  for (const imgPath of imagePathsToCheck) {
+    const meta = getOptimizedImageMeta(imgPath);
+    assert.ok(meta, `Missing optimized WebP entry for ${imgPath}`);
+    assert.ok(meta.width > 0 && meta.height > 0);
+    assert.ok(buildWebpSrcSet(meta).includes('.webp'));
+    for (const variant of meta.variants) {
+      const diskPath = path.resolve(
+        process.cwd(),
+        'public',
+        variant.url.replace(/^\//, '')
+      );
+      assert.ok(fs.existsSync(diskPath), `Missing WebP file on disk: ${diskPath}`);
+    }
+  }
 });

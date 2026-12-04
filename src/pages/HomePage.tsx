@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -47,12 +47,16 @@ const WHY_ICONS = [
   Briefcase,
 ];
 
-export const HomePage: React.FC = () => {
+export const HomePage: React.FC = React.memo(() => {
   const { siteContent, products } = useAppData();
-  const visibleProducts = products
-    .filter((p) => p.published)
-    .sort((a, b) => Number(b.featured) - Number(a.featured) || a.displayOrder - b.displayOrder)
-    .slice(0, 6);
+  const visibleProducts = useMemo(
+    () =>
+      products
+        .filter((p) => p.published)
+        .sort((a, b) => Number(b.featured) - Number(a.featured) || a.displayOrder - b.displayOrder)
+        .slice(0, 6),
+    [products]
+  );
 
   const renderHeadline = (headline: string) => {
     const matchTarget = headline.includes('Global Opportunities.')
@@ -164,6 +168,11 @@ export const HomePage: React.FC = () => {
                       alt="International trade globe, shipping container, and industrial hardware arranged on a warm sand studio surface"
                       fallbackTitle="Pooja Global Trade Connections"
                       loading="eager"
+                      fetchPriority="high"
+                      decoding="async"
+                      width={1376}
+                      height={768}
+                      sizes="(max-width: 1023px) 92vw, 600px"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -513,4 +522,6 @@ export const HomePage: React.FC = () => {
       </section>
     </div>
   );
-};
+});
+
+HomePage.displayName = 'HomePage';

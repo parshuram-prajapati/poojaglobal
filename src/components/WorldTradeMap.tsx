@@ -51,7 +51,7 @@ const CORRIDORS: Corridor[] = [
 // India origin coordinates on 1000x460 projection
 const INDIA_ORIGIN = { x: 660, y: 210 };
 
-export const WorldTradeMap: React.FC = () => {
+export const WorldTradeMap: React.FC = React.memo(() => {
   const [selectedId, setSelectedId] = useState<string>('middle-east');
   const activeCorridor = CORRIDORS.find((c) => c.id === selectedId) || CORRIDORS[0];
 
@@ -270,4 +270,6 @@ export const WorldTradeMap: React.FC = () => {
       </div>
     </div>
   );
-};
+});
+
+WorldTradeMap.displayName = 'WorldTradeMap';

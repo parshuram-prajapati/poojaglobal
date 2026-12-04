@@ -9,7 +9,7 @@ interface ProductCardProps {
   onRequestQuote?: (product: ProductItem) => void;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({
+export const ProductCard: React.FC<ProductCardProps> = React.memo(({
   product,
   onRequestQuote,
 }) => {
@@ -28,6 +28,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           src={coverImage}
           alt={`${product.name} — Pooja Global product sourcing portfolio`}
           fallbackTitle={product.name}
+          loading="lazy"
+          decoding="async"
+          sizes="(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 390px"
           className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
         />
         {images.length > 1 && (
@@ -95,4 +98,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
     </article>
   );
-};
+});
+
+ProductCard.displayName = 'ProductCard';

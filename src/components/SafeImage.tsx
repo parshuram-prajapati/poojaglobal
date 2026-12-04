@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { buildWebpSrcSet, getOptimizedImageMeta } from '../utils/imageOptimization';
 
 export const HardwareBlueprintIllustration: React.FC<{
   title?: string;
@@ -87,14 +88,24 @@ interface SafeImageProps {
   className?: string;
   fallbackTitle?: string;
   loading?: 'lazy' | 'eager';
+  fetchPriority?: 'high' | 'low' | 'auto';
+  decoding?: 'async' | 'sync' | 'auto';
+  sizes?: string;
+  width?: number;
+  height?: number;
 }
 
-export const SafeImage: React.FC<SafeImageProps> = ({
+export const SafeImage: React.FC<SafeImageProps> = React.memo(({
   src,
   alt,
   className = 'w-full h-full object-cover',
   fallbackTitle,
   loading = 'lazy',
+  fetchPriority = 'auto',
+  decoding = 'async',
+  sizes = '(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 400px',
+  width,
+  height,
 }) => {
   const [failed, setFailed] = useState(false);
 
@@ -102,14 +113,50 @@ export const SafeImage: React.FC<SafeImageProps> = ({
     return <HardwareBlueprintIllustration title={fallbackTitle || alt} />;
   }
 
+  const optimized = getOptimizedImageMeta(src);
+  const resolvedWidth = width ?? optimized?.width;
+  const resolvedHeight = height ?? optimized?.height;
+  const defaultOptimizedSrc =
+    optimized?.variants[optimized.variants.length - 1]?.url || src;
+
+  if (optimized) {
+    return (
+      <picture className="block w-full h-full">
+        <source
+          type="image/webp"
+          srcSet={buildWebpSrcSet(optimized)}
+          sizes={sizes}
+        />
+        <img
+          src={defaultOptimizedSrc}
+          alt={alt}
+          width={resolvedWidth}
+          height={resolvedHeight}
+          loading={loading}
+          decoding={decoding}
+          fetchPriority={fetchPriority}
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          className={className}
+        />
+      </picture>
+    );
+  }
+
   return (
     <img
       src={src}
       alt={alt}
+      width={resolvedWidth}
+      height={resolvedHeight}
       loading={loading}
+      decoding={decoding}
+      fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}
     />
   );
-};
+});
+
+SafeImage.displayName = 'SafeImage';
