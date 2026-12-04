@@ -1,0 +1,10 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Pooja Global",
+    "identifier": "did:web:poojaglobal.in",
+    "documentationUrl": "https://poojaglobal.in/",
+    "logoUrl": "https://poojaglobal.in/logo.png"
+  },
+  "entries": []
+}
