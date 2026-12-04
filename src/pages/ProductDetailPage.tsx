@@ -19,6 +19,10 @@ import {
   getVisibleProductSpecs,
   SPEC_FALLBACK_MESSAGE,
 } from '../utils/catalog';
+import {
+  buildProductSeoDescription,
+  buildProductSeoTitle,
+} from '../utils/seo';
 import { PageMeta } from '../components/PageMeta';
 import { ProductCard } from '../components/ProductCard';
 import { QuoteModal } from '../components/QuoteModal';
@@ -118,8 +122,8 @@ export const ProductDetailPage: React.FC = () => {
   return (
     <div className="bg-[#F1E8D6] py-10 sm:py-14">
       <PageMeta
-        title={`${product.name} – ${product.category} | Pooja Global`}
-        description={product.shortDescription}
+        title={buildProductSeoTitle(product)}
+        description={buildProductSeoDescription(product)}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">

@@ -8,8 +8,8 @@ export const HowWeWorkPage: React.FC = () => {
   return (
     <div className="bg-[#F1E8D6]">
       <PageMeta
-        title="How We Work – Pooja Global Trade Facilitation Process"
-        description="See how Pooja Global coordinates product requirements, identifies suitable Indian hardware suppliers, and facilitates international trade connections."
+        title="How We Work | Five-Step Global Sourcing Process – Pooja Global"
+        description="Explore Pooja Global’s structured trade facilitation workflow from buyer requirement analysis and Indian supplier matching to international enquiry coordination."
       />
 
       <section className="dotted-sand-bg py-14 sm:py-20 border-b border-[#064B59]/10">

@@ -28,8 +28,8 @@ export const ServicesPage: React.FC = () => {
   return (
     <div className="bg-[#F1E8D6]">
       <PageMeta
-        title="Services – Pooja Global Export-Import Trade Facilitation"
-        description="Explore Pooja Global's intermediary trade services including manufacturer connections, supplier sourcing, international buyer introductions, and enquiry coordination."
+        title="Trade Facilitation Services | Manufacturer & Buyer Connections – Pooja Global"
+        description="Discover Pooja Global’s export-import facilitation services including Indian manufacturer connections, supplier sourcing, and international buyer enquiry coordination."
       />
 
       <section className="dotted-sand-bg py-14 sm:py-20 border-b border-[#064B59]/10">

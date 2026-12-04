@@ -11,7 +11,12 @@ import {
   validateContactForm,
   validateSupplierEnquiry,
 } from './validation';
-import { buildCanonicalUrl, CANONICAL_ORIGIN } from './seo';
+import {
+  buildCanonicalUrl,
+  buildProductSeoDescription,
+  buildProductSeoTitle,
+  CANONICAL_ORIGIN,
+} from './seo';
 import {
   SPEC_FALLBACK_MESSAGE,
   filterEnquiries,
@@ -269,4 +274,45 @@ test('public/sitemap.xml and public/robots.txt contain valid absolute https://po
   assert.ok(robotsTxt.includes('Allow: /'));
   assert.ok(robotsTxt.includes('Sitemap: https://poojaglobal.in/sitemap.xml'));
   assert.ok(!robotsTxt.includes('Disallow: /\n'));
+});
+
+test('every default product produces a unique SEO title and concise unique meta description', () => {
+  const titles = DEFAULT_PRODUCTS.map((p) => buildProductSeoTitle(p));
+  const descriptions = DEFAULT_PRODUCTS.map((p) => buildProductSeoDescription(p));
+
+  assert.equal(titles.length, 10);
+  assert.equal(new Set(titles).size, 10, 'Every product must have a unique SEO title');
+  assert.equal(new Set(descriptions).size, 10, 'Every product must have a unique meta description');
+
+  for (const description of descriptions) {
+    assert.ok(description.length >= 60 && description.length <= 160, `Invalid description length: ${description.length}`);
+  }
+});
+
+test('index.html contains required homepage SEO tags and valid Organization + WebSite JSON-LD', () => {
+  const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+
+  assert.ok(indexHtml.includes('<title>Pooja Global | Indian Exporters, Suppliers &amp; Global Trade</title>'));
+  assert.ok(indexHtml.includes('<meta name="robots" content="index, follow" />'));
+  assert.ok(indexHtml.includes('<link rel="canonical" href="https://poojaglobal.in/" />'));
+  assert.ok(indexHtml.includes('<meta property="og:url" content="https://poojaglobal.in/" />'));
+
+  const ldMatch = indexHtml.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(ldMatch, 'Expected JSON-LD script block in index.html');
+  const parsed = JSON.parse(ldMatch[1]);
+  assert.equal(parsed['@context'], 'https://schema.org');
+  assert.ok(Array.isArray(parsed['@graph']));
+
+  const org = parsed['@graph'].find((node: { '@type'?: string }) => node['@type'] === 'Organization');
+  const site = parsed['@graph'].find((node: { '@type'?: string }) => node['@type'] === 'WebSite');
+  assert.ok(org, 'Expected Organization JSON-LD node');
+  assert.ok(site, 'Expected WebSite JSON-LD node');
+  assert.equal(org.name, 'Pooja Global');
+  assert.equal(org.url, 'https://poojaglobal.in/');
+  assert.equal(org.email, 'poojaglobal0327@gmail.com');
+  assert.equal(org.telephone, '+91 92090 33440');
+  assert.ok(Array.isArray(org.sameAs) && org.sameAs.includes('https://instagram.com/poojaglobal_3440'));
+  assert.equal(org.address, undefined, 'Must not invent an unverified physical address');
+  assert.equal(site.url, 'https://poojaglobal.in/');
+  assert.equal(site.name, 'Pooja Global');
 });

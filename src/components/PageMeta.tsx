@@ -9,14 +9,37 @@ interface PageMetaProps {
   noIndex?: boolean;
 }
 
-function upsertMeta(selector: string, attrName: 'name' | 'property', attrValue: string, content: string) {
-  let el = document.querySelector<HTMLMetaElement>(selector);
+function upsertSingleMeta(
+  selector: string,
+  attrName: 'name' | 'property',
+  attrValue: string,
+  content: string
+) {
+  const matches = Array.from(document.querySelectorAll<HTMLMetaElement>(selector));
+  let el = matches[0];
+  for (let i = 1; i < matches.length; i += 1) {
+    matches[i].remove();
+  }
   if (!el) {
     el = document.createElement('meta');
     el.setAttribute(attrName, attrValue);
     document.head.appendChild(el);
   }
   el.setAttribute('content', content);
+}
+
+function upsertSingleCanonical(href: string) {
+  const matches = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]'));
+  let link = matches[0];
+  for (let i = 1; i < matches.length; i += 1) {
+    matches[i].remove();
+  }
+  if (!link) {
+    link = document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    document.head.appendChild(link);
+  }
+  link.setAttribute('href', href);
 }
 
 export const PageMeta: React.FC<PageMetaProps> = ({
@@ -29,23 +52,25 @@ export const PageMeta: React.FC<PageMetaProps> = ({
   const canonicalUrl = buildCanonicalUrl(canonicalPath ?? pathname);
 
   useEffect(() => {
+    const titleEls = Array.from(document.querySelectorAll('head > title'));
+    for (let i = 1; i < titleEls.length; i += 1) {
+      titleEls[i].remove();
+    }
     document.title = title;
 
-    upsertMeta('meta[name="description"]', 'name', 'description', description);
-    upsertMeta('meta[name="robots"]', 'name', 'robots', noIndex ? 'noindex, nofollow' : 'index, follow');
-    upsertMeta('meta[property="og:title"]', 'property', 'og:title', title);
-    upsertMeta('meta[property="og:description"]', 'property', 'og:description', description);
-    upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
-    upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
-    upsertMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
-
-    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonicalLink) {
-      canonicalLink = document.createElement('link');
-      canonicalLink.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonicalLink);
-    }
-    canonicalLink.setAttribute('href', canonicalUrl);
+    upsertSingleMeta('meta[name="description"]', 'name', 'description', description);
+    upsertSingleMeta(
+      'meta[name="robots"]',
+      'name',
+      'robots',
+      noIndex ? 'noindex, nofollow' : 'index, follow'
+    );
+    upsertSingleMeta('meta[property="og:title"]', 'property', 'og:title', title);
+    upsertSingleMeta('meta[property="og:description"]', 'property', 'og:description', description);
+    upsertSingleMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    upsertSingleMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
+    upsertSingleMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+    upsertSingleCanonical(canonicalUrl);
   }, [title, description, canonicalUrl, noIndex]);
 
   return null;

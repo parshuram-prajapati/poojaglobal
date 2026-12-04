@@ -76,8 +76,9 @@ export const HomePage: React.FC = () => {
   return (
     <div>
       <PageMeta
-        title="Pooja Global – Indian Hardware Sourcing & Global Trade Connections"
-        description="Pooja Global connects international buyers with trusted Indian manufacturers and suppliers through transparent sourcing and export-import facilitation."
+        title="Pooja Global | Indian Exporters, Suppliers & Global Trade"
+        description="Pooja Global connects international buyers with verified Indian manufacturers and suppliers across hardware, agricultural, and food exports."
+        canonicalPath="/"
       />
 
       {/* 1. HERO SECTION */}

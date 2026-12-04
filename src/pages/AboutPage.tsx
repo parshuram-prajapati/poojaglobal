@@ -11,8 +11,8 @@ export const AboutPage: React.FC = () => {
   return (
     <div className="bg-[#F1E8D6]">
       <PageMeta
-        title="About Pooja Global – Export-Import Trade Intermediary"
-        description="Learn how Pooja Global connects Indian manufacturers and hardware suppliers with international buyers through transparent sourcing coordination."
+        title="About Pooja Global | Indian Export-Import Trade Intermediary"
+        description="Learn how Pooja Global bridges Indian manufacturers and hardware, agricultural, and food suppliers with global importers through transparent sourcing."
       />
 
       <section className="dotted-sand-bg py-14 sm:py-20 border-b border-[#064B59]/10">

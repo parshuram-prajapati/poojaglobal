@@ -81,8 +81,8 @@ export const ProductsPage: React.FC = () => {
   return (
     <div className="bg-[#F1E8D6] min-h-[80vh]">
       <PageMeta
-        title="Products We Source – Pooja Global International B2B Catalogue"
-        description="Browse Pooja Global’s international B2B sourcing portfolio across Hardware & Industrial, Agricultural & Natural, and Food Products."
+        title="Products We Source | Hardware, Agricultural & Food Portfolio – Pooja Global"
+        description="Browse Pooja Global’s B2B sourcing portfolio featuring stainless steel hinges, anchor bolts, fasteners, cow dung cakes, jaggery, cardamom, ghee, and vanilla."
       />
 
       <section className="dotted-sand-bg py-14 sm:py-16 border-b border-[#064B59]/10">

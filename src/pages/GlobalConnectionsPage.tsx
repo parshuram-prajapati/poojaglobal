@@ -8,8 +8,8 @@ export const GlobalConnectionsPage: React.FC = () => {
   return (
     <div className="bg-[#F1E8D6]">
       <PageMeta
-        title="Global Connections – Bridging India with the World | Pooja Global"
-        description="Creating meaningful business connections between Indian hardware suppliers and international buyers across global trade corridors."
+        title="Global Trade Connections | Bridging India with World Markets – Pooja Global"
+        description="Connecting Indian manufacturing hubs with global buyers across Europe, the Middle East, Africa, Asia-Pacific, and North America through transparent trade."
       />
 
       <section className="dotted-sand-bg py-14 sm:py-20 border-b border-[#064B59]/10">

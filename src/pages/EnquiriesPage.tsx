@@ -28,8 +28,8 @@ export const EnquiriesPage: React.FC = () => {
   return (
     <div className="bg-[#F1E8D6] min-h-[85vh]">
       <PageMeta
-        title="Business Enquiries – Buyer & Supplier Connections | Pooja Global"
-        description="Submit an international buyer sourcing enquiry or register your Indian manufacturing company with Pooja Global."
+        title="Trade Enquiries | Buyer Sourcing & Supplier Registration – Pooja Global"
+        description="Submit an international buyer product quotation enquiry or register your Indian manufacturing business to connect with global buyers via Pooja Global."
       />
 
       <section className="dotted-sand-bg py-12 sm:py-16 border-b border-[#064B59]/10">

@@ -13,8 +13,8 @@ export const ContactPage: React.FC = () => {
   return (
     <div className="bg-[#F1E8D6] min-h-[85vh]">
       <PageMeta
-        title="Contact Pooja Global – Global Trade Connections"
-        description="Contact Pooja Global via phone, email, WhatsApp, Instagram, or our general business enquiry form."
+        title="Contact Pooja Global | Phone, Email & WhatsApp Trade Desk"
+        description="Contact Pooja Global via WhatsApp, phone (+91 92090 33440), email, or our direct business contact form for Indian export-import trade enquiries."
       />
 
       <section className="dotted-sand-bg py-14 sm:py-20 border-b border-[#064B59]/10">
