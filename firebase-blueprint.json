@@ -1,0 +1,552 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator record for Pooja Global CMS and Enquiry management.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$",
+          "description": "Verified email address of the administrator."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the administrator."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrative role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt"]
+    },
+    "ProductCategory": {
+      "title": "ProductCategory",
+      "description": "Editable B2B product category in the Pooja Global sourcing catalogue.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique category identifier."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Category display title."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "URL-safe category slug."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 500,
+          "description": "Short category overview."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200000,
+          "description": "Category showcase image path or URL."
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Sort order in the catalogue."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the category is visible publicly."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "name", "slug", "description", "imageUrl", "displayOrder", "active", "createdAt", "updatedAt"]
+    },
+    "ProductItem": {
+      "title": "ProductItem",
+      "description": "Dynamic B2B product portfolio entry managed in the Pooja Global sourcing catalogue.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique product identifier."
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Canonical product ID mirror."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Product name."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "URL-safe product slug."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Product category name."
+        },
+        "productType": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Filterable product sub-type."
+        },
+        "shortDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400,
+          "description": "Brief summary displayed on product cards."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 4000,
+          "description": "Full product overview."
+        },
+        "material": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Material options (hardware)."
+        },
+        "size": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Size options (hardware)."
+        },
+        "dimensions": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Dimensions specification."
+        },
+        "finish": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Surface finish specification."
+        },
+        "threadType": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Thread format where applicable."
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Verified origin region (agricultural/food)."
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Verified product grade."
+        },
+        "processingMethod": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Verified processing method."
+        },
+        "packaging": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Packaging details."
+        },
+        "shelfLife": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Shelf life when verified (food)."
+        },
+        "storageConditions": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Storage conditions or requirements."
+        },
+        "certifications": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Verified certifications if applicable."
+        },
+        "availabilityStatus": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Optional availability indicator."
+        },
+        "keyFeatures": {
+          "type": "array",
+          "description": "Key highlight bullets (max 20)."
+        },
+        "applications": {
+          "type": "array",
+          "description": "Suitable industry/use applications (max 20)."
+        },
+        "specifications": {
+          "type": "array",
+          "description": "Technical specification items (max 20)."
+        },
+        "variants": {
+          "type": "array",
+          "description": "Available variant styles (max 20)."
+        },
+        "mainImage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200000,
+          "description": "Primary product image URL or path."
+        },
+        "galleryImages": {
+          "type": "array",
+          "description": "Additional gallery image URLs (max 10)."
+        },
+        "images": {
+          "type": "array",
+          "description": "Product image URLs or asset paths (max 10)."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the product is marked featured."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the product is published publicly."
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Display sort order."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "category",
+        "shortDescription",
+        "description",
+        "specifications",
+        "variants",
+        "images",
+        "published",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TradeEnquiry": {
+      "title": "TradeEnquiry",
+      "description": "International buyer enquiry, Indian manufacturer/supplier enquiry, or general business contact submission.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique enquiry identifier."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["buyer", "supplier", "contact"],
+          "description": "Pathway of the enquiry."
+        },
+        "contactName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Full name or contact person."
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160,
+          "description": "Company or business name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$",
+          "description": "Business email address."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 40,
+          "description": "Phone or WhatsApp number."
+        },
+        "countryOrLocation": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Country for buyers or city/state location for Indian suppliers."
+        },
+        "productOrCategory": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Required product or supplier product categories."
+        },
+        "specificationsOrIntro": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000,
+          "description": "Product specifications for buyers or company introduction for suppliers."
+        },
+        "requiredQuantity": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Required quantity for buyer enquiries."
+        },
+        "packagingPreference": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Preferred export or bulk packaging format."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 3000,
+          "description": "Enquiry message details."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_review", "connected", "closed"],
+          "description": "Workflow status managed by admin."
+        },
+        "internalNotes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 3000,
+          "description": "Internal admin coordination notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "contactName",
+        "companyName",
+        "email",
+        "phone",
+        "countryOrLocation",
+        "productOrCategory",
+        "specificationsOrIntro",
+        "requiredQuantity",
+        "message",
+        "status",
+        "internalNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Editable corporate website content managed from the Pooja Global Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Content document identifier."
+        },
+        "heroLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Hero eyebrow label."
+        },
+        "heroHeadline": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 200,
+          "description": "Hero main headline."
+        },
+        "heroSubtext": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "description": "Hero supporting text."
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 200,
+          "description": "Company tagline."
+        },
+        "aboutIntro": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000,
+          "description": "About section introduction."
+        },
+        "whoWeAre": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "description": "Who We Are card description."
+        },
+        "ourMission": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "description": "Our Mission card description."
+        },
+        "ourVision": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "description": "Our Vision card description."
+        },
+        "services": {
+          "type": "array",
+          "description": "List of service items with title and description."
+        },
+        "contactPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 40,
+          "description": "Public business phone number."
+        },
+        "contactEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$",
+          "description": "Public business email address."
+        },
+        "instagramHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Public Instagram handle."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "heroLabel",
+        "heroHeadline",
+        "heroSubtext",
+        "tagline",
+        "aboutIntro",
+        "whoWeAre",
+        "ourMission",
+        "ourVision",
+        "services",
+        "contactPhone",
+        "contactEmail",
+        "instagramHandle",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin records indexed by Firebase Auth UID."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ProductCategory" },
+      "description": "Product categories managed by admins and read by visitors."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/ProductItem" },
+      "description": "Sourcing catalogue product entries."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/TradeEnquiry" },
+      "description": "Buyer, supplier, and contact enquiries submitted by visitors and managed by admins."
+    },
+    "/siteContent/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Editable website copy, mission/vision, services, and contact info."
+    }
+  }
+}

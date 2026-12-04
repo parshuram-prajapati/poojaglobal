@@ -1,0 +1,8 @@
+{
+  "name": "Pooja Global",
+  "description": "Indian export-import intermediary connecting trusted Indian hardware manufacturers and suppliers with international buyers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

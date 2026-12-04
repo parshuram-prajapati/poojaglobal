@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sand: #F1E8D6;
+  --color-sand-light: #F7F1E5;
+  --color-sand-dark: #E6DAC2;
+  --color-deep-sea: #064B59;
+  --color-deep-sea-dark: #043843;
+  --color-sunflower: #FFC229;
+  --color-sunflower-hover: #F2B213;
+  --color-mist: #DCE7E5;
+  --color-ink: #26343A;
+
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-ui: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F1E8D6;
+    color: #26343A;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    color: #064B59;
+  }
+
+  button, a, select, input, textarea {
+    font-family: var(--font-ui);
+  }
+}
+
+.dotted-sand-bg {
+  background-color: #F1E8D6;
+  background-image: radial-gradient(rgba(6, 75, 89, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow {
+    animation: none;
+  }
+}
